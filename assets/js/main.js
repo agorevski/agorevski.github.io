@@ -83,13 +83,39 @@
     var AREA_PER_NODE = 22000;
     var MAX_DPR = 1.5;
     var LINK_DIST = 150;
-    var NODE_SPEED = 0.25; // max drift px per frame
+    // Speeds and durations below are in 60Hz frames; step() scales them to real time.
+    var FRAME_MS = 1000 / 60;
+    var MAX_FRAMES = 3; // longest catch-up after a stall or tab pause
+    var NODE_SPEED = 0.25; // drift px per frame
     var NODE_RADIUS = 1.6;
     var LINK_ALPHA = 0.35; // opacity at zero distance
     var styles = getComputedStyle(root);
-    var LINK_RGB = styles.getPropertyValue("--mint-rgb").trim();
+    var LINK_COLOR = styles.getPropertyValue("--mint").trim();
     var NODE_FILL = "rgba(" + styles.getPropertyValue("--amber-rgb").trim() + ", 0.55)";
     var RESIZE_DEBOUNCE_MS = 150;
+    var RESEED_GROWTH_PX = 200; // height growth beyond mobile browser chrome
+
+    var MAX_PULSES = 6;
+    var NODES_PER_PULSE = 9;
+    var PULSE_SPEED = 1.5;
+    var PULSE_INTERVAL = 40;
+    var PULSE_FADE = 18;
+    var PULSE_MAX_HOPS = 4;
+    var PULSE_TRAIL = 20;
+    var PULSE_RADIUS = 1.8;
+    var PULSE_LINK_DIST = LINK_DIST * 0.8; // skip links that are about to break
+    var PULSE_COLOR = styles.getPropertyValue("--mint-strong").trim();
+    var pulses = [];
+    var pulseWait = PULSE_INTERVAL;
+
+    var POINTER_DIST = 170;
+    var POINTER_ALPHA = 0.6;
+    var POINTER_FADE = 15;
+    var POINTER_COLOR = styles.getPropertyValue("--cyan").trim();
+    var pointer = { x: 0, y: 0, active: false, level: 0 };
+
+    var lastTime = null;
+    var seededWidth = 0, seededHeight = 0;
 
     function nodeCountForViewport() {
       var area = window.innerWidth * window.innerHeight;
@@ -105,12 +131,16 @@
       canvas.style.width = width + "px";
       canvas.style.height = height + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      seed();
+      // Mobile URL bars change only the height: keep the network in place.
+      if (width !== seededWidth || height > seededHeight + RESEED_GROWTH_PX) { seed(); }
     }
 
     function seed() {
       var count = nodeCountForViewport();
       nodes = [];
+      pulses = [];
+      seededWidth = width;
+      seededHeight = height;
       for (var i = 0; i < count; i++) {
         nodes.push({
           x: Math.random() * width,
@@ -121,48 +151,156 @@
       }
     }
 
-    function step() {
-      ctx.clearRect(0, 0, width, height);
+    function distance(a, b) {
+      var dx = a.x - b.x;
+      var dy = a.y - b.y;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    function moveNodes(frames) {
+      var floor = Math.max(height, seededHeight);
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
-        n.x += n.vx;
-        n.y += n.vy;
-        if (n.x < 0 || n.x > width) { n.vx *= -1; }
-        if (n.y < 0 || n.y > height) { n.vy *= -1; }
+        n.x += n.vx * frames;
+        n.y += n.vy * frames;
+        if (n.x < 0) { n.vx = Math.abs(n.vx); }
+        else if (n.x > width) { n.vx = -Math.abs(n.vx); }
+        if (n.y < 0) { n.vy = Math.abs(n.vy); }
+        else if (n.y > floor) { n.vy = -Math.abs(n.vy); }
       }
+    }
+
+    function randomNeighbour(node, exclude) {
+      var near = nodes.filter(function (other) {
+        return other !== node && other !== exclude && distance(node, other) < PULSE_LINK_DIST;
+      });
+      return near.length ? near[Math.floor(Math.random() * near.length)] : null;
+    }
+
+    function spawnPulse() {
+      var from = nodes[Math.floor(Math.random() * nodes.length)];
+      var to = randomNeighbour(from, null);
+      if (!to) { return; }
+      pulses.push({
+        from: from, to: to, travelled: 0, level: 0, ending: false,
+        hops: 1 + Math.floor(Math.random() * PULSE_MAX_HOPS)
+      });
+    }
+
+    function movePulses(frames) {
+      pulseWait -= frames;
+      if (pulseWait <= 0) {
+        pulseWait = PULSE_INTERVAL;
+        if (pulses.length < Math.min(MAX_PULSES, Math.floor(nodes.length / NODES_PER_PULSE))) { spawnPulse(); }
+      }
+      pulses = pulses.filter(function (p) {
+        var length = distance(p.from, p.to);
+        p.travelled += PULSE_SPEED * frames;
+        if (length >= LINK_DIST) { p.ending = true; }
+        if (p.travelled >= length && !p.ending) {
+          var next = --p.hops > 0 ? randomNeighbour(p.to, p.from) : null;
+          if (next) {
+            p.travelled -= length;
+            p.from = p.to;
+            p.to = next;
+          } else {
+            p.ending = true;
+          }
+        }
+        p.level = Math.min(1, p.level + (p.ending ? -frames : frames) / PULSE_FADE);
+        return p.level > 0;
+      });
+    }
+
+    function drawLine(x1, y1, x2, y2, alpha) {
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    function drawLinks() {
       ctx.lineWidth = 1;
+      ctx.strokeStyle = LINK_COLOR;
       for (var a = 0; a < nodes.length; a++) {
         for (var b = a + 1; b < nodes.length; b++) {
-          var dx = nodes[a].x - nodes[b].x;
-          var dy = nodes[a].y - nodes[b].y;
-          var dist = Math.sqrt(dx * dx + dy * dy);
+          var dist = distance(nodes[a], nodes[b]);
           if (dist < LINK_DIST) {
-            var alpha = (1 - dist / LINK_DIST) * LINK_ALPHA;
-            ctx.strokeStyle = "rgba(" + LINK_RGB + ", " + alpha + ")";
-            ctx.beginPath();
-            ctx.moveTo(nodes[a].x, nodes[a].y);
-            ctx.lineTo(nodes[b].x, nodes[b].y);
-            ctx.stroke();
+            drawLine(nodes[a].x, nodes[a].y, nodes[b].x, nodes[b].y, (1 - dist / LINK_DIST) * LINK_ALPHA);
           }
         }
       }
+    }
+
+    function drawPointerLinks(frames) {
+      var change = (pointer.active ? frames : -frames) / POINTER_FADE;
+      pointer.level = Math.max(0, Math.min(1, pointer.level + change));
+      if (!pointer.level) { return; }
+      ctx.strokeStyle = POINTER_COLOR;
+      for (var i = 0; i < nodes.length; i++) {
+        var dist = distance(nodes[i], pointer);
+        if (dist < POINTER_DIST) {
+          drawLine(nodes[i].x, nodes[i].y, pointer.x, pointer.y,
+            (1 - dist / POINTER_DIST) * POINTER_ALPHA * pointer.level);
+        }
+      }
+    }
+
+    function drawNodes() {
+      ctx.globalAlpha = 1;
       ctx.fillStyle = NODE_FILL;
-      for (var c = 0; c < nodes.length; c++) {
+      for (var i = 0; i < nodes.length; i++) {
         ctx.beginPath();
-        ctx.arc(nodes[c].x, nodes[c].y, NODE_RADIUS, 0, Math.PI * 2);
+        ctx.arc(nodes[i].x, nodes[i].y, NODE_RADIUS, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    function drawPulses() {
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = PULSE_COLOR;
+      ctx.fillStyle = PULSE_COLOR;
+      pulses.forEach(function (p) {
+        var length = distance(p.from, p.to) || 1;
+        var head = Math.min(1, p.travelled / length);
+        var tail = Math.max(0, head - PULSE_TRAIL / length);
+        var dx = p.to.x - p.from.x;
+        var dy = p.to.y - p.from.y;
+        var x = p.from.x + dx * head;
+        var y = p.from.y + dy * head;
+        drawLine(p.from.x + dx * tail, p.from.y + dy * tail, x, y, p.level * 0.5);
+        ctx.globalAlpha = p.level;
+        ctx.beginPath();
+        ctx.arc(x, y, PULSE_RADIUS, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function step(now) {
+      var frames = lastTime === null ? 1 : Math.min(MAX_FRAMES, (now - lastTime) / FRAME_MS);
+      lastTime = now;
+      moveNodes(frames);
+      movePulses(frames);
+      ctx.clearRect(0, 0, width, height);
+      drawLinks();
+      drawPointerLinks(frames);
+      drawNodes();
+      drawPulses();
       rafId = window.requestAnimationFrame(step);
     }
 
     function start() {
       if (running || !motionEnabled() || document.hidden) { return; }
       running = true;
+      lastTime = null;
       rafId = window.requestAnimationFrame(step);
     }
     function stop() {
       running = false;
       if (rafId) { window.cancelAnimationFrame(rafId); rafId = null; }
+      pointer.active = false;
+      pointer.level = 0;
       ctx.clearRect(0, 0, width, height);
     }
 
@@ -172,6 +310,13 @@
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(resize, RESIZE_DEBOUNCE_MS);
     });
+    window.addEventListener("pointermove", function (e) {
+      if (!running || !finePointerQuery.matches || e.pointerType === "touch") { return; }
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+    }, { passive: true });
+    root.addEventListener("pointerleave", function () { pointer.active = false; });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) { stop(); } else { start(); }
     });
@@ -207,6 +352,30 @@
     }
     hero.addEventListener("pointermove", onMove);
     hero.addEventListener("pointerleave", function () { glow.classList.remove("is-active"); });
+  })();
+
+  /* ============================= Card spotlight ============================= */
+  (function cardSpotlight() {
+    var ticking = false;
+    var card, clientX, clientY;
+    function update() {
+      ticking = false;
+      var rect = card.getBoundingClientRect();
+      card.style.setProperty("--sx", (clientX - rect.left) + "px");
+      card.style.setProperty("--sy", (clientY - rect.top) + "px");
+    }
+    function onMove(e) {
+      if (!finePointerQuery.matches || !motionEnabled()) { return; }
+      card = e.currentTarget;
+      clientX = e.clientX;
+      clientY = e.clientY;
+      if (ticking) { return; }
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+    document.querySelectorAll(".system-card").forEach(function (el) {
+      el.addEventListener("pointermove", onMove, { passive: true });
+    });
   })();
 
   /* ============================= Scroll progress + active section ============================= */
@@ -383,6 +552,7 @@
       { label: "Home", hint: "section", go: "home" },
       { label: "About", hint: "section", go: "about" },
       { label: "Selected Work", hint: "section", go: "systems" },
+      { label: "Research & Patents", hint: "section", go: "research" },
       { label: "Experience", hint: "section", go: "experience" },
       { label: "Expertise", hint: "section", go: "matrix" },
       { label: "Field Notes", hint: "section", go: "notes" },

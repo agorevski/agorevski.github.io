@@ -8,14 +8,16 @@ from this repository (`agorevski.github.io`).
 Vanilla HTML, CSS, and JavaScript. No bundler or external
 runtime dependencies (fonts, CDNs, frameworks). Everything renders and
 navigates correctly with JavaScript disabled; the JS in `assets/js/main.js`
-is a progressive-enhancement layer only (canvas signal-network background,
-command palette, capability-matrix filters, motion toggle,
-and a subtle pointer glow).
+is a progressive-enhancement layer only (canvas signal network with travelling
+pulses, command palette, capability-matrix filters, motion toggle, and subtle
+pointer effects). Scroll reveals are CSS-only; browsers without scroll-driven
+animations simply show the content.
 
 ## Design & content
 
-An editorial portfolio with a portrait-led introduction, career highlights,
-expandable project briefs, an experience timeline, and filterable expertise.
+An editorial portfolio with a portrait-led introduction, headline results,
+expandable project briefs, research and patents, an experience timeline, and
+filterable expertise.
 Responsive layouts use local assets and system fonts.
 
 Career and project copy should stay grounded in the existing portfolio and
@@ -34,6 +36,9 @@ assets/
   js/main.js           Progressive-enhancement interactions
   img/                 Favicons + photos/logos used by the page
 ```
+
+`assets/img/social-card.jpg` (1200×630) is the link-preview image. It contains
+the name, tagline, and current role, so replace it when any of those change.
 
 ## Local preview
 
@@ -150,8 +155,8 @@ existing GitHub profile; the resume's wording is otherwise retained.
 
 - Respects `prefers-reduced-motion`, plus an explicit, persisted motion
   toggle in the header that disables the canvas, smooth scrolling,
-  transitions, and cursor-glow effects.
-- Pointer-only effects (cursor glow) are gated behind
+  transitions, scroll reveals, and pointer effects.
+- Pointer-only effects (hero glow, card spotlight, canvas cursor links) are gated behind
   `(pointer: fine)` and skipped entirely on touch devices.
 - Skip link, semantic landmarks, visible focus rings, and a focus-managed,
   Escape-to-close command palette (`⌘K` / `Ctrl+K`).

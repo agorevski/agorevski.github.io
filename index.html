@@ -13,9 +13,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Alex Gorevski — AI, Data &amp; Distributed Systems">
 <meta property="og:description" content="Principal Machine Learning Engineer — distributed systems, petabyte-scale data, high-reliability infrastructure, and applied AI.">
-<meta property="og:image" content="https://www.alexgorevski.com/assets/img/profile/profile-medium.webp">
+<meta property="og:image" content="https://www.alexgorevski.com/assets/img/social-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Alex Gorevski, Principal Machine Learning Engineer at Zoom. Engineering what comes next. Built to last.">
 <meta property="og:url" content="https://www.alexgorevski.com/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
@@ -150,6 +154,25 @@
     </figure>
   </div>
 
+  <dl class="impact" aria-label="Selected results">
+    <div class="impact__item">
+      <dt>annual model serving cost savings</dt>
+      <dd>&gt;$10M</dd>
+    </div>
+    <div class="impact__item">
+      <dt>lower P99 latency</dt>
+      <dd>3×</dd>
+    </div>
+    <div class="impact__item">
+      <dt>telemetry tooling</dt>
+      <dd>Petabyte<span class="impact__unit">-scale</span></dd>
+    </div>
+    <div class="impact__item">
+      <dt>analysis platform uptime</dt>
+      <dd>99.9%</dd>
+    </div>
+  </dl>
+
   <div class="career-strip" aria-label="Career at a glance">
     <span class="career-strip__label">Built across</span>
     <div class="career-strip__items">
@@ -231,7 +254,12 @@
       </div>
       <dl class="project-metrics" aria-label="Model optimization results">
         <div><dt>Annual cost savings</dt><dd>&gt;$10M</dd></div>
-        <div><dt>Lower P99 latency</dt><dd>3×</dd></div>
+        <div><dt>Lower P99 latency</dt><dd>3×
+          <span class="latency-bars" aria-hidden="true">
+            <span class="latency-bars__label">Before</span><span class="latency-bars__track"><span class="latency-bars__bar"></span></span>
+            <span class="latency-bars__label">After</span><span class="latency-bars__track"><span class="latency-bars__bar latency-bars__bar--after"></span></span>
+          </span>
+        </dd></div>
         <div><dt>GPU requirements</dt><dd>A100 → T4</dd></div>
       </dl>
     </article>
@@ -382,6 +410,67 @@
     </article>
 
   </div>
+
+  <div id="research" class="research">
+    <div class="section__head section__head--spaced">
+      <div>
+        <span class="section__kicker">Research &amp; patents</span>
+        <h2 class="section__title">Published, granted, and filed.</h2>
+      </div>
+    </div>
+
+    <div class="research-featured">
+      <article class="research-card">
+        <p class="research-status">Paper</p>
+        <h3>InvisMark: Invisible and Robust Watermarking for <span class="nowrap">AI-generated</span> Image Provenance</h3>
+        <p class="research-meta">Co-author · 2024</p>
+        <p class="research-card__links">
+          <a href="https://arxiv.org/abs/2411.07795" target="_blank" rel="noopener">Read the paper on arXiv</a>
+          <a href="https://github.com/microsoft/InvisMark" target="_blank" rel="noopener">Explore the source code</a>
+        </p>
+      </article>
+      <article class="research-card">
+        <p class="research-status research-status--granted">Patent granted</p>
+        <h3>Knowledge-Driven <span class="nowrap">Pre-Trained</span> Form Key Mapping</h3>
+        <p class="research-meta">Co-inventor · US12423949B2 · Granted September 2025</p>
+        <p class="research-card__links">
+          <a href="https://patents.google.com/patent/US12423949B2/en" target="_blank" rel="noopener">View the patent</a>
+        </p>
+      </article>
+    </div>
+
+    <ul class="research-list" aria-label="Published patent application and filings">
+      <li>
+        <p class="research-status research-status--published">Application published</p>
+        <div>
+          <h3><a href="https://patents.google.com/patent/US20250356123A1/en" target="_blank" rel="noopener">Training and Applying a Key Sentence Classifier Model</a></h3>
+          <p class="research-meta">Co-inventor · US20250356123A1 · Published November 2025</p>
+        </div>
+      </li>
+      <li>
+        <p class="research-status research-status--filed">Filed</p>
+        <div>
+          <h3>Customer-Driven Responsible AI Model Update Framework</h3>
+          <p class="research-meta">Filed June 2025</p>
+        </div>
+      </li>
+      <li>
+        <p class="research-status research-status--filed">Filed</p>
+        <div>
+          <h3>User-Defined Topic Classification and Moderation</h3>
+          <p class="research-meta">Filed December 2025</p>
+        </div>
+      </li>
+      <li>
+        <p class="research-status research-status--filed">Filed</p>
+        <div>
+          <h3>Intellectual Property Risk Detection in Code Snippets — Evaluation and Iteration</h3>
+          <p class="research-meta">Filed December 2025</p>
+        </div>
+      </li>
+    </ul>
+    <p class="research-note">Patent-pending model onboarding and classification work is featured in Selected Work above. Filing details for the last three inventions are from my <a href="/assets/docs/resume/generated/resume.pdf" type="application/pdf" target="_blank" rel="noopener">resume</a>.</p>
+  </div>
 </section>
 
 <!-- ============================= EXPERIENCE FLIGHTPATH ============================= -->
@@ -422,18 +511,7 @@
               <li><strong>Customer-defined classifiers:</strong> Developed model analysis and inference infrastructure for low-data text classification, enabling custom topic classifiers within minutes with improved precision, recall, and throughput.</li>
               <li><strong>Image provenance:</strong> Co-authored <a href="https://arxiv.org/abs/2411.07795" target="_blank" rel="noopener">InvisMark</a>, contributing gradient-resistant watermarking for AI-generated images and C2PA traceability.</li>
             </ul>
-            <details class="experience-research">
-              <summary>Publications, patents &amp; pending work</summary>
-              <ul class="experience-highlights">
-                <li><a href="https://arxiv.org/abs/2411.07795" target="_blank" rel="noopener">InvisMark: Invisible and Robust Watermarking for AI-generated Image Provenance</a> — co-author, 2024.</li>
-                <li><a href="https://patents.google.com/patent/US12423949B2/en" target="_blank" rel="noopener">Knowledge-Driven Pre-Trained Form Key Mapping</a> — co-inventor, US12423949B2, granted September 2025.</li>
-                <li><a href="https://patents.google.com/patent/US20250356123A1/en" target="_blank" rel="noopener">Training and Applying a Key Sentence Classifier Model</a> — co-inventor, US20250356123A1, application published November 2025.</li>
-                <li>Customer-Driven Responsible AI Model Update Framework — filed June 2025.</li>
-                <li>User-Defined Topic Classification and Moderation — filed December 2025.</li>
-                <li>Intellectual Property Risk Detection in Code Snippets — Evaluation and Iteration — filed December 2025.</li>
-              </ul>
-              <p>Patent-pending model onboarding and classification work is featured in Selected Work above. Filing details for the last three inventions are from my <a href="/assets/docs/resume/generated/resume.pdf" type="application/pdf" target="_blank" rel="noopener">resume</a>.</p>
-            </details>
+            <p class="experience-more"><a href="#research">Publications, patents &amp; pending work <span aria-hidden="true">↑</span></a></p>
           </div>
         </div>
       </li>
