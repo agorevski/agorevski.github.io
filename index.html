@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>Alex Gorevski — AI, Data &amp; Distributed Systems</title>
 <meta name="description" content="Alexander T. Gorevski — Principal Machine Learning Engineer at Zoom, with eighteen years across distributed systems, petabyte-scale data, high-reliability infrastructure, and applied AI. Based in Seattle, WA.">
 <meta name="author" content="Alexander T. Gorevski">
@@ -56,23 +57,6 @@
       </span>
     </a>
 
-    <details class="nav-toggle" id="navToggle">
-      <summary aria-label="Open navigation menu">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </summary>
-      <nav class="primary-nav" aria-label="Primary">
-        <ul class="primary-nav__list">
-          <li><a href="#home">Home</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#systems">Work</a></li>
-          <li><a href="#experience">Experience</a></li>
-          <li><a href="#matrix">Expertise</a></li>
-          <li><a href="#notes">Notes</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-      </nav>
-    </details>
-
     <nav class="primary-nav" aria-label="Primary" id="desktopNav">
       <ul class="primary-nav__list">
         <li><a href="#home">Home</a></li>
@@ -96,6 +80,27 @@
         <span id="motionToggleLabel">Motion On</span>
       </button>
     </div>
+
+    <details class="nav-toggle" id="navToggle">
+      <summary aria-label="Navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </summary>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul class="primary-nav__list">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#systems">Work</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#matrix">Expertise</a></li>
+          <li><a href="#notes">Notes</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+        <button type="button" class="menu-motion" id="menuMotionToggle" role="switch" aria-checked="true">
+          <span>Motion effects</span>
+          <span class="menu-motion__track" aria-hidden="true"></span>
+        </button>
+      </nav>
+    </details>
     <div class="progress-rail" aria-hidden="true"><div class="progress-rail__bar" id="progressBar"></div></div>
   </div>
 </header>
@@ -140,7 +145,7 @@
     <figure class="hero__visual">
       <span class="hero__visual-label">The engineer behind the systems</span>
       <picture class="hero__portrait">
-        <source srcset="/assets/img/profile/profile-small.webp 400w, /assets/img/profile/profile-desktop.webp 440w, /assets/img/profile/profile-mobile.webp 600w, /assets/img/profile/profile-medium.webp 640w" sizes="(max-width: 560px) calc(min(380px, 100vw - clamp(2.5rem, 10vw, 9rem) - 1rem) - 2rem - 2px), (max-width: 959px) calc(min(500px, 100vw - clamp(2.5rem, 10vw, 9rem)) - 2rem - 2px), calc(min(500px, (min(100vw, 1380px) - clamp(2.5rem, 10vw, 9rem) - clamp(2.5rem, 6vw, 5.5rem)) * 17 / 42) - 2rem - 2px)" type="image/webp">
+        <source srcset="/assets/img/profile/profile-small.webp 400w, /assets/img/profile/profile-desktop.webp 440w, /assets/img/profile/profile-mobile.webp 600w, /assets/img/profile/profile-medium.webp 640w" sizes="(orientation: landscape) and (max-height: 500px) and (max-width: 1199px) 14rem, (max-width: 560px) calc((100vw - clamp(2.5rem, 10vw, 9rem)) * 0.55), (max-width: 959px) calc(min(500px, 100vw - clamp(2.5rem, 10vw, 9rem)) - 2rem - 2px), calc(min(500px, (min(100vw, 1380px) - clamp(2.5rem, 10vw, 9rem) - clamp(2.5rem, 6vw, 5.5rem)) * 17 / 42) - 2rem - 2px)" type="image/webp">
         <img src="/assets/img/profile/profile-small.png" alt="Alex Gorevski on a boat deck, with mountains and water in the background" width="320" height="400" fetchpriority="high" decoding="async">
       </picture>
       <svg class="hero__orbit" viewBox="0 0 500 500" fill="none" aria-hidden="true" focusable="false">
@@ -432,7 +437,7 @@
       <article class="research-card">
         <p class="research-status research-status--granted">Patent granted</p>
         <h3>Knowledge-Driven <span class="nowrap">Pre-Trained</span> Form Key Mapping</h3>
-        <p class="research-meta">Co-inventor · US12423949B2 · Granted September 2025</p>
+        <p class="research-meta">Co-inventor · US12423949B2&nbsp;· Granted September 2025</p>
         <p class="research-card__links">
           <a href="https://patents.google.com/patent/US12423949B2/en" target="_blank" rel="noopener">View the patent</a>
         </p>
@@ -444,7 +449,7 @@
         <p class="research-status research-status--published">Application published</p>
         <div>
           <h3><a href="https://patents.google.com/patent/US20250356123A1/en" target="_blank" rel="noopener">Training and Applying a Key Sentence Classifier Model</a></h3>
-          <p class="research-meta">Co-inventor · US20250356123A1 · Published November 2025</p>
+          <p class="research-meta">Co-inventor · US20250356123A1&nbsp;· Published November 2025</p>
         </div>
       </li>
       <li>
@@ -747,13 +752,13 @@
       </div>
     </dl>
     <div class="contact-actions">
-      <a class="btn btn--outline" href="/assets/docs/resume/generated/resume.pdf" type="application/pdf" download>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg>
-        Download resume (PDF)
-      </a>
       <a class="btn btn--solid" href="mailto:admin@alexgorevski.com">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
         Email Me
+      </a>
+      <a class="btn btn--outline" href="/assets/docs/resume/generated/resume.pdf" type="application/pdf" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg>
+        Download resume (PDF)
       </a>
       <a class="btn btn--outline" href="https://www.linkedin.com/in/alexgorevski/" rel="me noopener" target="_blank">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/><path d="M10 9v12M10 13a4 4 0 0 1 8 0v8"/></svg>
@@ -791,7 +796,10 @@
   <div class="palette__dialog" role="dialog" aria-modal="true" aria-labelledby="paletteLabel">
     <h2 class="sr-only" id="paletteLabel">Command palette</h2>
     <label for="paletteInput" class="sr-only">Jump to a section or run a command</label>
-    <input id="paletteInput" type="text" placeholder="Jump to a section or run a command…" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+    <input id="paletteInput" type="text" placeholder="Jump to a section or run a command…" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false">
+    <button type="button" class="palette__close" id="paletteClose" aria-label="Close command palette">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
     <ul class="palette__list" id="paletteList" role="listbox"></ul>
   </div>
 </div>

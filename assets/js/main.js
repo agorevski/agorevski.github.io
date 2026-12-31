@@ -31,18 +31,21 @@
     var label = document.getElementById("motionToggleLabel");
     if (btn) { btn.setAttribute("aria-pressed", String(enabled)); }
     if (label) { label.textContent = enabled ? "Motion On" : "Motion Off"; }
+    var menuSwitch = document.getElementById("menuMotionToggle");
+    if (menuSwitch) { menuSwitch.setAttribute("aria-checked", String(enabled)); }
     if (persist) { setStoredMotionPref(enabled ? "on" : "off"); }
   }
   (function initMotion() {
     var stored = storedMotionPref();
     var enabled = stored ? stored === "on" : !reduceMotionQuery.matches;
     applyMotionState(enabled, false);
-    var toggle = document.getElementById("motionToggle");
-    if (toggle) {
+    ["motionToggle", "menuMotionToggle"].forEach(function (id) {
+      var toggle = document.getElementById(id);
+      if (!toggle) { return; }
       toggle.addEventListener("click", function () {
         applyMotionState(!motionEnabled(), true);
       });
-    }
+    });
     onMediaChange(reduceMotionQuery, function () {
       if (!storedMotionPref()) { applyMotionState(!reduceMotionQuery.matches, false); }
     });
@@ -54,6 +57,9 @@
   }
   updatePointerClass();
   onMediaChange(finePointerQuery, updatePointerClass);
+
+  // iOS Safari only applies :active styles when a touch listener is present.
+  document.addEventListener("touchstart", function () {}, { passive: true });
 
   /* ============================= Footer year ============================= */
   var yearEl = document.getElementById("currentYear");
@@ -388,8 +394,8 @@
     function updateProgress() {
       var scrollTop = window.scrollY || root.scrollTop;
       var height = root.scrollHeight - root.clientHeight;
-      var pct = height > 0 ? (scrollTop / height) * 100 : 0;
-      if (bar) { bar.style.width = pct + "%"; }
+      var ratio = height > 0 ? scrollTop / height : 0;
+      if (bar) { bar.style.transform = "scaleX(" + Math.max(0, Math.min(1, ratio)) + ")"; }
     }
     function requestProgressUpdate() {
       if (ticking) { return; }
@@ -401,10 +407,13 @@
 
     if ("IntersectionObserver" in window && sections.length) {
       var current = "";
+      var inBand = {};
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          if (entry.isIntersecting) { current = entry.target.id; }
+          inBand[entry.target.id] = entry.isIntersecting;
         });
+        // Two sections can share the band; the later one wins in either scroll direction.
+        sections.forEach(function (s) { if (inBand[s.id]) { current = s.id; } });
         navLinks.forEach(function (link) {
           var match = link.getAttribute("href") === "#" + current;
           if (match) { link.setAttribute("aria-current", "true"); }
@@ -415,12 +424,35 @@
     }
   })();
 
-  /* ============================= Mobile nav auto-close ============================= */
-  (function mobileNavClose() {
+  /* ============================= Mobile menu dismissal ============================= */
+  (function mobileMenu() {
     var toggle = document.getElementById("navToggle");
     if (!toggle) { return; }
     toggle.querySelectorAll("a[href^='#']").forEach(function (link) {
       link.addEventListener("click", function () { toggle.open = false; });
+    });
+
+    var header = document.querySelector(".site-header");
+    var swallowClick = false;
+    document.addEventListener("pointerdown", function (e) {
+      swallowClick = false;
+      if (!toggle.open || toggle.contains(e.target)) { return; }
+      toggle.open = false;
+      // A tap on the dimmed page only dismisses; header controls still act.
+      swallowClick = !header || !header.contains(e.target);
+    }, true);
+    document.addEventListener("click", function (e) {
+      // Keyboard activation reports detail 0 and is never the dismissing tap.
+      if (swallowClick && e.detail) { e.preventDefault(); e.stopPropagation(); }
+      swallowClick = false;
+    }, true);
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !toggle.open) { return; }
+      toggle.open = false;
+      toggle.querySelector("summary").focus();
+    });
+    toggle.addEventListener("focusout", function (e) {
+      if (e.relatedTarget && !toggle.contains(e.relatedTarget)) { toggle.open = false; }
     });
   })();
 
@@ -479,6 +511,7 @@
         chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
         chip.setAttribute("aria-pressed", "true");
         applyFilter(chip.getAttribute("data-filter"));
+        chip.scrollIntoView({ inline: "nearest", block: "nearest", behavior: motionEnabled() ? "smooth" : "auto" });
       });
     });
   })();
@@ -542,6 +575,8 @@
     var backdrop = document.getElementById("paletteBackdrop");
     var input = document.getElementById("paletteInput");
     var list = document.getElementById("paletteList");
+    var closeBtn = document.getElementById("paletteClose");
+    var viewport = window.visualViewport;
     if (!palette || !trigger || !input || !list) { return; }
 
     // The contact markup is the single source of truth for the address.
@@ -597,7 +632,8 @@
         var hintEl = document.createElement("span");
         hintEl.className = "hint";
         hintEl.textContent = item.hint;
-        li.appendChild(labelEl).appendChild(hintEl);
+        li.appendChild(labelEl);
+        li.appendChild(hintEl);
         li.addEventListener("click", function () { activate(item); });
         list.appendChild(li);
       });
@@ -626,17 +662,34 @@
       if (activeIndex >= 0 && filteredItems[activeIndex]) { activate(filteredItems[activeIndex]); }
     }
 
+    // Keep the dialog inside the area the on-screen keyboard leaves visible.
+    function fitViewport() {
+      palette.style.setProperty("--vv-top", viewport.offsetTop + "px");
+      palette.style.setProperty("--vv-height", viewport.height + "px");
+    }
+
     function open() {
       lastFocused = document.activeElement;
       palette.hidden = false;
       renderList("");
       input.value = "";
-      window.setTimeout(function () { input.focus(); }, 0);
+      if (viewport) {
+        fitViewport();
+        viewport.addEventListener("resize", fitViewport);
+        viewport.addEventListener("scroll", fitViewport);
+      }
+      // Synchronous, so iOS treats it as part of the tap and shows the keyboard.
+      input.focus({ preventScroll: true });
+      list.scrollTop = 0;
       document.addEventListener("keydown", onKeydown, true);
     }
     function close() {
       palette.hidden = true;
       document.removeEventListener("keydown", onKeydown, true);
+      if (viewport) {
+        viewport.removeEventListener("resize", fitViewport);
+        viewport.removeEventListener("scroll", fitViewport);
+      }
       if (lastFocused && typeof lastFocused.focus === "function") { lastFocused.focus(); }
     }
 
@@ -644,16 +697,23 @@
       if (e.key === "Escape") { e.preventDefault(); close(); return; }
       if (e.key === "ArrowDown") { e.preventDefault(); moveActive(1); return; }
       if (e.key === "ArrowUp") { e.preventDefault(); moveActive(-1); return; }
-      if (e.key === "Enter") { e.preventDefault(); activateCurrent(); return; }
-      if (e.key === "Tab") {
-        // Simple focus trap: only the input is meaningfully focusable in this dialog.
+      if (e.key === "Enter") {
+        if (document.activeElement === closeBtn) { return; }
         e.preventDefault();
-        input.focus();
+        activateCurrent();
+        return;
+      }
+      if (e.key === "Tab") {
+        // Focus trap: the input, plus the close button where it is displayed.
+        e.preventDefault();
+        var closeShown = closeBtn && closeBtn.offsetParent;
+        (closeShown && document.activeElement === input ? closeBtn : input).focus();
       }
     }
 
     trigger.addEventListener("click", open);
     if (backdrop) { backdrop.addEventListener("click", close); }
+    if (closeBtn) { closeBtn.addEventListener("click", close); }
     input.addEventListener("input", function () { renderList(input.value); });
 
     document.addEventListener("keydown", function (e) {

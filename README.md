@@ -154,7 +154,7 @@ existing GitHub profile; the resume's wording is otherwise retained.
 ## Accessibility & motion
 
 - Respects `prefers-reduced-motion`, plus an explicit, persisted motion
-  toggle in the header that disables the canvas, smooth scrolling,
+  toggle (in the header, or the menu below 1200px) that disables the canvas, smooth scrolling,
   transitions, scroll reveals, and pointer effects.
 - Pointer-only effects (hero glow, card spotlight, canvas cursor links) are gated behind
   `(pointer: fine)` and skipped entirely on touch devices.
